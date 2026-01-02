@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #ff512f, #dd2476);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .admin-container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
+      width: 350px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 15px;
+      border: none;
+      background: #dd2476;
+      color: white;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #b91a63;
+    }
+
+    #errorBox {
+      margin-top: 10px;
+      color: red;
+      font-size: 14px;
+      display: none;
+    }
+
+    #successBox {
+      margin-top: 10px;
+      color: green;
+      font-size: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <h2>Admin Login</h2>
+    <form id="adminLoginForm">
+      <input type="text" id="username" placeholder="Admin Username" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <div id="errorBox"></div>
+    <div id="successBox"></div>
+  </div>
+
+<script>
+document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const errorBox = document.getElementById("errorBox");
+  const successBox = document.getElementById("successBox");
+
+  errorBox.style.display = "none";
+  successBox.style.display = "none";
+
+  try {
+    const res = await fetch("http://localhost:3000/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      errorBox.textContent = "❌ " + (data.message || "Invalid credentials");
+      errorBox.style.display = "block";
+      return;
+    }
+
+    successBox.textContent = "✅ Admin login successful!";
+    successBox.style.display = "block";
+    setTimeout(() => {
+      window.location.href = "admin-dashboard.html";
+    }, 500);
+
+  } catch (err) {
+    console.error("Network error:", err);
+    errorBox.textContent = "⚠️ Could not connect to server. Please check if backend is running.";
+    errorBox.style.display = "block";
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #36d1dc, #5b86e5);
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: #222;
+      color: #fff;
+      padding: 15px;
+      text-align: center;
+      position: relative;
+    }
+    .logout-btn {
+      position: absolute;
+      right: 20px;
+      top: 15px;
+      background: #e74c3c;
+      color: #fff;
+      padding: 8px 12px;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+    .logout-btn:hover {
+      background: #c0392b;
+    }
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    h2 {
+      margin-top: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+    th {
+      background: #f4f4f4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Admin Dashboard</h1>
+    <a href="index.html" class="logout-btn">Logout</a>
+  </header>
+  <div class="container">
+    <h2>Registered Users</h2>
+    <table id="usersTable">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <h2>Reports</h2>
+    <table id="reportsTable">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Date</th>
+          <th>Work Summary</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <script>
+    // ✅ Fetch registered users
+    fetch("/api/users", {
+      method: "GET",
+      credentials: "include"
+    })
+    .then(res => res.json())
+    .then(users => {
+      const tbody = document.querySelector("#usersTable tbody");
+      tbody.innerHTML = "";
+      users.forEach(user => {
+       const row = `<tr><td>${user.name}</td><td>${user.email || "-"}</td></tr>`;
+        tbody.innerHTML += row;
+      });
+    })
+    .catch(err => console.error("Error fetching users:", err));
+
+    // ✅ Fetch reports
+    fetch("/api/reports", {
+      method: "GET",
+      credentials: "include"
+    })
+    .then(res => res.json())
+    .then(reports => {
+      const tbody = document.querySelector("#reportsTable tbody");
+      tbody.innerHTML = "";
+      reports.forEach(report => {
+        const row = `
+          <tr>
+            <td>${report.username}</td>
+            <td>${new Date(report.date).toLocaleDateString()}</td>
+            <td>${report.workSummary || "-"}</td>
+          </tr>`;
+        tbody.innerHTML += row;
+      });
+    })
+    .catch(err => console.error("Error fetching reports:", err));
+  </script>
+</body>
+</html>
